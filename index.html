@@ -8,6 +8,7 @@
   :root{
     --gold:#e8c37a;
     --gold-soft:#f3e6c8;
+    --silver:#eef1f5;
   }
   *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{ height:100%; width:100%; overflow:hidden; background:#020207; }
@@ -22,9 +23,9 @@
     position:fixed; inset:0; overflow:hidden;
     opacity:0; animation:sceneIn 2.6s ease forwards;
     background:
-      radial-gradient(1200px 900px at 28% 18%, rgba(58,38,110,.36), transparent 60%),
-      radial-gradient(1100px 950px at 78% 72%, rgba(20,44,92,.32), transparent 62%),
-      radial-gradient(900px 800px at 50% 128%, rgba(120,32,58,.20), transparent 60%),
+      radial-gradient(1200px 900px at 28% 18%, rgba(58,48,20,.28), transparent 60%),
+      radial-gradient(1100px 950px at 78% 72%, rgba(20,44,92,.28), transparent 62%),
+      radial-gradient(900px 800px at 50% 128%, rgba(90,70,20,.18), transparent 60%),
       radial-gradient(1600px 1200px at 50% 46%, #0a0b16 0%, #05060d 66%, #030308 100%);
   }
   @keyframes sceneIn{ to{ opacity:1; } }
@@ -87,45 +88,44 @@
   }
   #glowMsg.on{ opacity:.85; }
 
-  /* ---------- RESULTADO FINAL: "Feliz Cumpleaños" ---------- */
-  #finalTitle{
-    position:absolute; inset:0; z-index:6;
-    display:flex; align-items:center; justify-content:center;
-    padding:6vw; text-align:center;
-    opacity:0; pointer-events:none; transition:opacity 2.4s ease;
-  }
-  #finalTitle.on{ opacity:1; }
-  #bdayTitle{
-    font-weight:500; font-size:clamp(2.1rem,8vw,5.2rem); letter-spacing:.01em; line-height:1.2; max-width:94vw;
-    background:linear-gradient(100deg,#f6e7c4 0%,#ffd98a 24%,#fff6df 46%,#e8c37a 62%,#f6e7c4 100%);
-    background-size:220% auto;
-    -webkit-background-clip:text; background-clip:text;
-    -webkit-text-fill-color:transparent; color:transparent;
-    filter:drop-shadow(0 6px 40px rgba(232,195,122,.26));
-    animation:shimmer 8s linear infinite;
-  }
-  #bdayTitle .word{ display:inline-block; white-space:nowrap; }
-  #bdayTitle .ch{
-    display:inline-block; white-space:pre;
-    background:linear-gradient(100deg,#f6e7c4 0%,#ffd98a 30%,#fff6df 55%,#e8c37a 78%,#f6e7c4 100%);
-    -webkit-background-clip:text; background-clip:text;
-    -webkit-text-fill-color:transparent; color:transparent;
-    opacity:0; transform:translateY(24px) rotateX(-38deg); filter:blur(9px);
-    animation:letterIn 1.5s cubic-bezier(.16,.9,.28,1) forwards;
-  }
-  @keyframes letterIn{ to{ opacity:1; transform:none; filter:blur(0);} }
-  @keyframes shimmer{ to{ background-position:220% center; } }
-
   #flash{
     position:absolute; inset:0; z-index:9; pointer-events:none; opacity:0;
     background:radial-gradient(circle at 50% 50%, #fff8ec 0%, #ffe9c2 24%, rgba(255,225,150,.5) 46%, transparent 74%);
   }
+
+  /* ---------- MENSAJES: plata → oro, texto real (no formado por el emblema) ---------- */
+  #msgWrap{
+    position:absolute; inset:0; z-index:6;
+    display:flex; align-items:center; justify-content:center;
+    padding:6vw; text-align:center; pointer-events:none;
+  }
+  .msg{
+    position:absolute; font-weight:500; letter-spacing:.01em; line-height:1.22; max-width:92vw;
+    background-size:220% auto; -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    opacity:0; transform:translateY(16px); filter:blur(6px);
+    transition:opacity 1.3s ease, transform 1.3s cubic-bezier(.16,.9,.28,1), filter 1.3s ease;
+    animation:shimmer 9s linear infinite;
+  }
+  .msg.on{ opacity:1; transform:none; filter:blur(0); }
+  #msgSilver{
+    font-size:clamp(1.5rem,5.6vw,3rem);
+    background-image:linear-gradient(100deg,#c9d2dc 0%,#f5f8fb 24%,#ffffff 46%,#aab4c2 62%,#c9d2dc 100%);
+    filter:drop-shadow(0 4px 26px rgba(200,210,225,.28));
+  }
+  #msgGold{
+    font-size:clamp(1.7rem,6.4vw,3.6rem);
+    background-image:linear-gradient(100deg,#f6e7c4 0%,#ffd98a 24%,#fff6df 46%,#e8c37a 62%,#f6e7c4 100%);
+    filter:drop-shadow(0 6px 40px rgba(232,195,122,.26));
+  }
+  @keyframes shimmer{ to{ background-position:220% center; } }
 </style>
 </head>
 <body>
   <div id="scene">
     <canvas id="sky"></canvas>
     <div id="dim"></div>
+
     <canvas id="bloom"></canvas>
 
     <div id="warmth"></div>
@@ -139,9 +139,10 @@
     </div>
     <div id="glowMsg">Guía la luz para atrapar los brillos</div>
 
-    <!-- RESULTADO FINAL -->
-    <div id="finalTitle">
-      <h1 id="bdayTitle">Feliz Cumpleaños</h1>
+    <!-- MENSAJES -->
+    <div id="msgWrap">
+      <h1 id="msgSilver" class="msg">Para el mejor Hermano</h1>
+      <h1 id="msgGold" class="msg">Feliz Cumpleaños Alexis,<br>Gracias Por Ser mi Hermano</h1>
     </div>
 
     <div id="flash"></div>
@@ -161,12 +162,16 @@
 <script>
 "use strict";
 /* ==================================================================
-   Regalo digital · pre-intro (atrapar brillos) → Feliz Cumpleaños
-   Versión simple y elegante: sin caja, sin llave, sin rosa, sin carta.
+   Regalo digital para Alexis · pre-intro (atrapar brillos) →
+   un emblema dorado (brújula de chispas de oro, no pétalos) que se
+   forma rápido y luego vuela cinematográficamente a la esquina
+   inferior derecha → "Para el mejor Hermano" en plata →
+   mensaje final en oro. El emblema NO forma el texto.
    ================================================================== */
 const TAU = Math.PI*2;
 const rnd = (a=1,b=0)=> b + Math.random()*(a-b);
 const easeOut = p=> 1-Math.pow(1-p,3);
+const sleep = ms=> new Promise(r=>setTimeout(r,ms));
 const clamp = (v,a,b)=> v<a?a:(v>b?b:v);
 const isTouch = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window);
 
@@ -192,18 +197,55 @@ function radialSprite(size, stops){
   x.fillStyle=g; x.fillRect(0,0,size,size); return c;
 }
 const glowWhite=radialSprite(160,[[0,'rgba(255,255,255,.95)'],[.28,'rgba(255,246,223,.55)'],[1,'rgba(255,246,223,0)']]);
-const glowGold =radialSprite(200,[[0,'rgba(255,236,190,.9)'],[.35,'rgba(232,195,122,.32)'],[1,'rgba(232,195,122,0)']]);
+const glowGold =radialSprite(220,[[0,'rgba(255,240,200,.9)'],[.35,'rgba(232,195,122,.34)'],[1,'rgba(232,195,122,0)']]);
 
+/* Chispa/faceta de oro: un pequeño destello de 4 puntas, no un pétalo */
+function makeGoldShard(base, mid, top, hi){
+  const w=44,h=44,pad=14;
+  const c=document.createElement('canvas'); c.width=w+pad*2; c.height=h+pad*2;
+  const x=c.getContext('2d'); x.translate(pad,pad);
+  const cx=w/2, cy=h/2;
+  const path=new Path2D();
+  path.moveTo(cx,0);
+  path.quadraticCurveTo(cx+w*0.16,cy-h*0.16,w,cy);
+  path.quadraticCurveTo(cx+w*0.16,cy+h*0.16,cx,h);
+  path.quadraticCurveTo(cx-w*0.16,cy+h*0.16,0,cy);
+  path.quadraticCurveTo(cx-w*0.16,cy-h*0.16,cx,0);
+  path.closePath();
+  const g=x.createLinearGradient(0,h,w,0);
+  g.addColorStop(0,base); g.addColorStop(.5,mid); g.addColorStop(1,top);
+  x.fillStyle=g; x.shadowColor='rgba(20,12,0,.5)'; x.shadowBlur=8; x.fill(path); x.shadowBlur=0;
+  const hg=x.createLinearGradient(0,0,w*0.6,h*0.6);
+  hg.addColorStop(0,hi); hg.addColorStop(1,'rgba(255,255,255,0)');
+  x.globalCompositeOperation='lighter'; x.globalAlpha=.55; x.fillStyle=hg; x.fill(path);
+  x.globalCompositeOperation='source-over'; x.globalAlpha=1;
+  x.strokeStyle='rgba(40,26,4,.45)'; x.lineWidth=1.1; x.stroke(path);
+  return c;
+}
+// 0 bronce profundo · 1 medio · 2 dorado · 3 filo brillante
+const shardSprites=[
+  makeGoldShard('#3b2708','#6b4813','#8f651c','rgba(255,224,140,.3)'),
+  makeGoldShard('#4a3210','#8f651c','#c99a3f','rgba(255,230,160,.4)'),
+  makeGoldShard('#6b4813','#c99a3f','#e8c37a','rgba(255,241,210,.5)'),
+  makeGoldShard('#8f651c','#e8c37a','#fff3d0','rgba(255,255,255,.6)'),
+];
+
+function shardDraw(sp,x,y,s,rot,a){
+  if(a<=.012||s<=.001) return;
+  bctx.save(); bctx.globalAlpha=a>1?1:a;
+  bctx.translate(x,y); bctx.rotate(rot); bctx.scale(s,s);
+  bctx.drawImage(sp,-sp.width/2,-sp.height/2); bctx.restore();
+}
 function glowDraw(ctx,sp,x,y,r,a){
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a;
   ctx.drawImage(sp,x-r,y-r,r*2,r*2); ctx.restore();
 }
 
 /* ================= ESTADO ================= */
-let state='await';                    // await | intro | reveal | birthday
+let state='await';                    // await | intro | reveal | forge
 let festive=false, revealing=false, introStart=0;
 
-/* ---- ambiente (estrellas de fondo) ---- */
+/* ---- ambiente ---- */
 let ambient=[];
 function buildAmbient(){
   const n=isMobile?80:130; ambient=[];
@@ -228,7 +270,7 @@ function updateAmbient(t){
   sctx.restore();
 }
 
-/* ================= JUEGO DE LUZ (atrapar brillos) ================= */
+/* ================= JUEGO DE LUZ ================= */
 const light={x:0,y:0,tx:0,ty:0};
 let pointerLast=-9999, charge=0, bigBloom=0, trail=[], brillos=[], caught=0, brilloTimer=0;
 const GOAL=20;
@@ -293,27 +335,21 @@ function updateIntro(t){
   if(revealing) bigBloom=Math.min(1,bigBloom+.02*fscale);
 }
 
-/* ================= FESTIVO (ambiente suave tras la revelación) ================= */
-let embers=[], blooms=[], sparkles=[], embTimer=0, blmTimer=1500, spkTimer=0;
+/* ================= FESTIVO (ambiente cálido y discreto) ================= */
+let embers=[], sparkles=[], embTimer=0, spkTimer=0;
 function newEmber(){ return {x:Math.random()*W,y:H+10,vy:-(.3+Math.random()*.5),r:2+Math.random()*4,life:1,dl:.0022+Math.random()*.003,a:.5+Math.random()*.4,ph:Math.random()*TAU}; }
 function updateFestive(t,dt){
   embTimer-=dt;
-  if(embTimer<=0 && embers.length<(isMobile?18:30)){ embers.push(newEmber()); embTimer=240+Math.random()*260; }
+  if(embTimer<=0 && embers.length<(isMobile?14:24)){ embers.push(newEmber()); embTimer=280+Math.random()*300; }
   sctx.save(); sctx.globalCompositeOperation='lighter';
   for(let i=embers.length-1;i>=0;i--){ const e=embers[i];
     e.y+=e.vy*fscale; e.x+=Math.sin(e.ph+t*.001)*.4*fscale; e.life-=e.dl*fscale;
     if(e.life<=0||e.y<-20){ embers.splice(i,1); continue; }
     sctx.globalAlpha=e.life*e.a; sctx.drawImage(glowGold,e.x-e.r,e.y-e.r,e.r*2,e.r*2);
   }
-  blmTimer-=dt;
-  if(blmTimer<=0){ blooms.push({x:rnd(W*.85,W*.15),y:rnd(H*.55,H*.15),life:1,mx:rnd(150,70)}); blmTimer=2800+Math.random()*3000; }
-  for(let i=blooms.length-1;i>=0;i--){ const b=blooms[i]; b.life-=.006*fscale;
-    if(b.life<=0){ blooms.splice(i,1); continue; }
-    const r=b.mx*(1-b.life)+20; sctx.globalAlpha=Math.sin(b.life*Math.PI)*.45; sctx.drawImage(glowGold,b.x-r,b.y-r,r*2,r*2);
-  }
   sctx.restore();
   spkTimer-=dt;
-  if(spkTimer<=0){ sparkles.push({x:rnd(W*.92,W*.08),y:rnd(H*.6,H*.08),life:1,s:6+Math.random()*10}); spkTimer=300+Math.random()*560; }
+  if(spkTimer<=0){ sparkles.push({x:rnd(W*.92,W*.08),y:rnd(H*.6,H*.08),life:1,s:6+Math.random()*10}); spkTimer=320+Math.random()*580; }
   sctx.save(); sctx.globalCompositeOperation='lighter'; sctx.strokeStyle='#fff6df';
   for(let i=sparkles.length-1;i>=0;i--){ const sp=sparkles[i]; sp.life-=.03*fscale;
     if(sp.life<=0){ sparkles.splice(i,1); continue; }
@@ -321,6 +357,109 @@ function updateFestive(t,dt){
     sctx.beginPath(); sctx.moveTo(sp.x-k,sp.y); sctx.lineTo(sp.x+k,sp.y); sctx.moveTo(sp.x,sp.y-k); sctx.lineTo(sp.x,sp.y+k); sctx.stroke();
   }
   sctx.restore();
+}
+
+/* ================= EL EMBLEMA · brújula de chispas de oro ================= */
+let petals=[], bloomStarted=false;
+let f={cx:0,cy:0,cxTarget:null,cyTarget:null,moveRate:0,spin:0,breathAmp:0,breathSpeed:0,t0:0,seq:false,
+       glow:false,glowSprite:glowGold,glowMul:1,easeMul:1,push:1,pushTarget:1,pushRate:.004,idle:0,windSway:0};
+let seedActive=false, seedT0=0;
+
+function createPetals(){
+  const n=isMobile?420:640; petals=[];
+  for(let i=0;i<n;i++) petals.push({x:0,y:0,ox:0,oy:0,baseRot:0,rot:0,size:.001,tsize:0,alpha:0,talpha:0,delay:0,
+    phase:Math.random()*TAU, ease:.05+Math.random()*.03, variant:1});
+}
+createPetals();
+const N=()=>petals.length;
+function downsample(arr,n){ if(arr.length<=n) return arr; const o=[],st=arr.length/n; for(let i=0;i<n;i++) o.push(arr[Math.floor(i*st)]); return o; }
+
+/* Silueta de brújula: anillo exterior + estrella de 8 puntas + núcleo */
+function sampleEmblem(cx,cy,R){
+  const t=document.createElement('canvas'); t.width=Math.max(1,W); t.height=Math.max(1,H);
+  const x=t.getContext('2d'); x.fillStyle='#fff';
+  x.beginPath(); x.arc(cx,cy,R,0,TAU); x.arc(cx,cy,R*0.88,0,TAU,true); x.fill('evenodd');
+  const spikes=8, outerR=R*0.80, innerR=R*0.33;
+  x.beginPath();
+  for(let i=0;i<spikes*2;i++){
+    const ang=(i*Math.PI/spikes)-Math.PI/2, r=i%2===0?outerR:innerR;
+    const ppx=cx+Math.cos(ang)*r, ppy=cy+Math.sin(ang)*r;
+    if(i===0) x.moveTo(ppx,ppy); else x.lineTo(ppx,ppy);
+  }
+  x.closePath(); x.fill();
+  x.beginPath(); x.arc(cx,cy,innerR*0.52,0,TAU); x.fill();
+  const gap=Math.max(2,Math.round(R/34));
+  const data=x.getImageData(0,0,t.width,t.height).data, pts=[];
+  for(let yy=0;yy<H;yy+=gap) for(let xx=0;xx<W;xx+=gap) if(data[(yy*t.width+xx)*4+3]>128) pts.push({x:xx,y:yy,dist:Math.hypot(xx-cx,yy-cy)});
+  return pts;
+}
+
+let emblemR=0;
+function applyEmblem(){
+  bloomStarted=true;
+  const cx=W/2, cy=H*0.42, R=Math.min(W,H)*0.26; emblemR=R;
+  let hero=sampleEmblem(cx,cy,R);
+  const n=N(); if(hero.length>n) hero=downsample(hero,n);
+  const maxDist=Math.max(R,1), diag=Math.hypot(W,H);
+  f={cx,cy,cxTarget:null,cyTarget:null,moveRate:0,spin:0.000006,breathAmp:.018,breathSpeed:.0011,t0:performance.now(),
+     seq:true,glow:true,glowSprite:glowGold,glowMul:1,easeMul:.34,idle:2,windSway:6,push:0.9,pushTarget:1.0,pushRate:0.006};
+  for(let i=0;i<n;i++){ const p=petals[i];
+    if(i<hero.length){ const g=hero[i];
+      p.ox=g.x-cx; p.oy=g.y-cy;
+      p.baseRot=Math.atan2(p.oy,p.ox)+Math.PI/2+(Math.random()-.5)*0.3;
+      p.tsize=(0.5+(1-Math.min(1,g.dist/maxDist))*0.4)*(R/172);
+      p.variant=g.dist>R*0.72?3:(g.dist>R*0.46?2:(g.dist>R*0.2?1:0));
+      p.talpha=1;
+      p.delay=(1-Math.min(1,g.dist/maxDist))*650 + Math.random()*400;   // rápido: borde primero, núcleo casi enseguida
+    } else { p.ox=rnd(24,-24); p.oy=rnd(24,-24); p.talpha=0; p.tsize=0.2; p.delay=0; }
+    const edge=Math.random()*TAU, rr=diag*(0.55+Math.random()*0.5);
+    p.x=cx+Math.cos(edge)*rr; p.y=cy+Math.sin(edge)*rr;
+    p.alpha=0; p.size=.05; p.rot=(p.baseRot||0)+rnd(3,-3);
+  }
+}
+
+/* Vuelo cinematográfico del emblema completo a la esquina inferior derecha */
+function flyEmblemToCorner(){
+  const cx=W-Math.max(64,W*.10), cy=H-Math.max(72,H*.11);
+  f.cxTarget=cx; f.cyTarget=cy; f.moveRate=.028;
+  f.pushTarget=(Math.min(W,H)*0.09)/emblemR; f.pushRate=.02;
+  f.idle=.6; f.windSway=1.4; f.breathAmp=.05; f.breathSpeed=.0016; f.spin=.00002; f.glowMul=.55;
+}
+
+function updateBloom(now){
+  if(seedActive){
+    const p=clamp((now-seedT0)/1500,0,1), y=H*0.62+(H*0.42-H*0.62)*easeOut(p), r=8+easeOut(p)*40;
+    glowDraw(bctx,glowWhite,W/2,y,r,.9); glowDraw(bctx,glowGold,W/2,y,r*1.6,.5*p);
+  }
+  if(!bloomStarted) return;
+  const dt0=now-f.t0;
+  f.push += ((f.pushTarget||1)-(f.push||1))*(f.pushRate||.004)*fscale;
+  if(f.cxTarget!=null){ f.cx += (f.cxTarget-f.cx)*(f.moveRate||.03)*fscale; }
+  if(f.cyTarget!=null){ f.cy += (f.cyTarget-f.cy)*(f.moveRate||.03)*fscale; }
+  if(f.glow){
+    const br0=1+(f.breathAmp||0)*Math.sin(dt0*(f.breathSpeed||.001));
+    const rad=Math.min(W,H)*.42*br0*(f.push||1);
+    glowDraw(bctx,f.glowSprite,f.cx,f.cy,rad,.22*f.glowMul);
+  }
+  const spin=(f.spin||0)*dt0, br=1+(f.breathAmp||0)*Math.sin(dt0*(f.breathSpeed||.001));
+  const es=br*(f.push||1), ca=Math.cos(spin), sa=Math.sin(spin);
+  const em=(f.easeMul||1)*fscale, n=N();
+  const idle=f.idle||0, wind=f.windSway||0;
+  for(let i=0;i<n;i++){ const p=petals[i];
+    const lt=dt0-p.delay;
+    let ex=f.cx+(p.ox*ca-p.oy*sa)*es, ey=f.cy+(p.ox*sa+p.oy*ca)*es;
+    let ta=p.talpha; if(f.seq&&lt<0) ta=0;
+    if(lt>=0){
+      const dpre=Math.abs(ex-p.x)+Math.abs(ey-p.y);
+      const sway=idle+Math.min(1,dpre/150)*wind;
+      if(sway>0){ ex+=Math.sin(now*.0016+p.phase)*sway; ey+=Math.cos(now*.0013+p.phase*1.3)*sway; }
+      p.x+=(ex-p.x)*p.ease*em; p.y+=(ey-p.y)*p.ease*em;
+    }
+    p.rot+=(((p.baseRot||0)+spin)-p.rot)*.06*fscale;
+    p.size+=(p.tsize-p.size)*.06*fscale;
+    p.alpha+=(ta-p.alpha)*.06*fscale;
+    shardDraw(shardSprites[p.variant], p.x, p.y, p.size*(f.push||1), p.rot, p.alpha);
+  }
 }
 
 /* ================= BUCLE ================= */
@@ -334,6 +473,7 @@ function loop(t){
   if(state==='intro'||state==='reveal') updateIntro(t);
   if(festive) updateFestive(t,dt);
   bctx.setTransform(dpr,0,0,dpr,0,0); bctx.clearRect(0,0,W,H);
+  if(bloomStarted||seedActive) updateBloom(t);
 }
 
 /* ================= PRE-INTRO → nacimiento de la luz ================= */
@@ -350,12 +490,13 @@ function birthSpark(){
   setTimeout(()=>glowMsgEl.classList.add('on'), 1100);
 }
 
-/* ================= Revelación final ================= */
+/* ================= Revelación → forja del emblema → mensajes ================= */
 const flash=document.getElementById('flash'), dim=document.getElementById('dim'),
-      warmth=document.getElementById('warmth'), finalTitle=document.getElementById('finalTitle'), music=document.getElementById('music');
+      warmth=document.getElementById('warmth'), music=document.getElementById('music'),
+      msgSilver=document.getElementById('msgSilver'), msgGold=document.getElementById('msgGold');
 function triggerReveal(){ if(revealing) return; revealing=true; state='reveal';
   glowMsgEl.classList.remove('on');
-  flash.style.transition='opacity 1.1s ease-in'; flash.style.opacity='1'; setTimeout(enterBirthday,1100); }
+  flash.style.transition='opacity 1.1s ease-in'; flash.style.opacity='1'; setTimeout(enterForge,1100); }
 function primeAudio(){
   try{
     music.muted=true;
@@ -371,22 +512,29 @@ function playMusic(){
   let v=0; const fi=setInterval(()=>{ v=Math.min(MUSIC_VOL,v+.012); music.volume=v; if(v>=MUSIC_VOL) clearInterval(fi); },90);
   if(music.paused){ window.addEventListener('pointerdown',tryPlay,{once:true}); window.addEventListener('touchstart',tryPlay,{once:true}); }
 }
-function splitTitle(){
-  const h=document.getElementById('bdayTitle'), words=h.textContent.split(' '); h.textContent='';
-  let idx=0;
-  words.forEach((word,wi)=>{
-    const wspan=document.createElement('span'); wspan.className='word';
-    for(const c of Array.from(word)){ const s=document.createElement('span'); s.className='ch'; s.textContent=c; s.style.animationDelay=(0.25+idx*0.04)+'s'; idx++; wspan.appendChild(s); }
-    h.appendChild(wspan);
-    if(wi<words.length-1) h.appendChild(document.createTextNode(' '));
-  });
-}
-function enterBirthday(){
-  state='birthday'; revealing=false; bigBloom=0; festive=true;
-  splitTitle();
-  finalTitle.classList.add('on'); warmth.style.opacity='1';
+function enterForge(){
+  state='forge'; revealing=false; bigBloom=0; festive=true;
+  warmth.style.opacity='1'; dim.style.opacity='0.88';
   playMusic();
   flash.style.transition='opacity 1.9s ease-out'; flash.style.opacity='0';
+  orchestrateForge();
+}
+
+async function orchestrateForge(){
+  await sleep(1200);
+  seedActive=true; seedT0=performance.now(); await sleep(1500);   // una chispa sube
+  applyEmblem(); await sleep(700); seedActive=false;
+  await sleep(2600);                     // ✨ el emblema se forma (rápido: borde → núcleo)
+  await sleep(1600);                     // respira formado, breve
+  flyEmblemToCorner();                   // 🎬 vuelo cinematográfico a la esquina inferior derecha
+  await sleep(2400);
+  dim.style.opacity='0.55';
+  msgSilver.classList.add('on');
+  await sleep(2800);
+  msgSilver.classList.remove('on');
+  await sleep(1000);
+  msgGold.classList.add('on');           // el mensaje final permanece
+  dim.style.opacity='0.5';
 }
 
 /* ================= Entrada ================= */
@@ -401,6 +549,15 @@ window.addEventListener('touchstart',onDown,{passive:true});
 /* ---- init ---- */
 resize(); px=W/2; py=H/2; light.x=light.tx=W/2; light.y=light.ty=H/2;
 lastT=performance.now(); requestAnimationFrame(loop);
+
+/* ---- utilidades de prueba ---- */
+window.__test={
+  snapEmblem(){ festive=true; state='forge'; dim.style.opacity='0.88'; applyEmblem();
+    for(const p of petals){ p.x=f.cx+p.ox; p.y=f.cy+p.oy; p.size=p.tsize; p.alpha=p.talpha; p.rot=p.baseRot; } },
+  toCorner(){ flyEmblemToCorner(); },
+  showMsgs(){ dim.style.opacity='0.55'; msgSilver.classList.add('on'); setTimeout(()=>{ msgSilver.classList.remove('on'); msgGold.classList.add('on'); },2600); },
+  birthday(){ if(!sparkBorn) birthSpark(); triggerReveal(); }
+};
 </script>
 </body>
 </html>
